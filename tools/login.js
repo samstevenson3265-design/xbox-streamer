@@ -11,14 +11,14 @@ const { loadAuth, signOut, getWebToken, listConsoles, getHomeStreaming } = requi
 async function main() {
     if (process.argv.includes('--logout')) {
         signOut()
-        console.log('Signed out (tokens.json removed).')
+        console.log('Signed out (saved sign-in deleted).')
         return
     }
 
     const { msal, tokenStore } = loadAuth()
 
     if (tokenStore.getUserToken() !== undefined) {
-        console.log('Using saved sign-in from tokens.json')
+        console.log('Using your saved sign-in')
     }
 
     // 1. Sign in if needed, then list consoles on your account

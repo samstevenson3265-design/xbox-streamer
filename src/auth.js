@@ -1,24 +1,47 @@
 // Shared Xbox sign-in helpers.
 //
 // Sign-in uses a short code you enter at microsoft.com/link (same as
-// Greenlight). The sign-in is saved to tokens.json in the project folder.
+// Greenlight). The sign-in is saved to ~/.config/xbox-streamer/tokens.json
+// (or $XBOX_STREAMER_HOME/tokens.json), so it survives updates and works
+// the same whether you run from the git folder or a Homebrew install.
 
 const path = require('path')
 const fs = require('fs')
+const os = require('os')
 const { Msal, TokenStore } = require('xal-node')
 
-const TOKEN_FILE = path.join(__dirname, '..', 'tokens.json')
+const CONFIG_DIR = process.env.XBOX_STREAMER_HOME || path.join(os.homedir(), '.config', 'xbox-streamer')
+const TOKEN_FILE = path.join(CONFIG_DIR, 'tokens.json')
+
+// Where steps 1-4 used to save it (inside the project folder)
+const OLD_TOKEN_FILE = path.join(__dirname, '..', 'tokens.json')
 
 // Load the saved sign-in (if any) and return a ready-to-use Msal client.
 function loadAuth() {
+    prepareConfigDir()
+
     const tokenStore = new TokenStore()
     tokenStore.load(TOKEN_FILE, true)
     const msal = new Msal(tokenStore)
     return { msal, tokenStore }
 }
 
+// Make the private settings folder, and move an old sign-in into it.
+function prepareConfigDir() {
+    fs.mkdirSync(CONFIG_DIR, { recursive: true, mode: 0o700 })
+
+    if (!fs.existsSync(TOKEN_FILE) && fs.existsSync(OLD_TOKEN_FILE)) {
+        fs.copyFileSync(OLD_TOKEN_FILE, TOKEN_FILE)
+        fs.chmodSync(TOKEN_FILE, 0o600)
+        fs.unlinkSync(OLD_TOKEN_FILE)
+        console.log('Moved your saved sign-in to ' + TOKEN_FILE)
+    }
+}
+
 function signOut() {
-    if (fs.existsSync(TOKEN_FILE)) fs.unlinkSync(TOKEN_FILE)
+    for (const file of [TOKEN_FILE, OLD_TOKEN_FILE]) {
+        if (fs.existsSync(file)) fs.unlinkSync(file)
+    }
 }
 
 // Show a code, wait for the user to enter it at microsoft.com/link.
@@ -33,7 +56,12 @@ async function signIn(msal) {
     console.log('Waiting for you to finish signing in...')
 
     await msal.doPollForDeviceCodeAuth(code.device_code)
-    console.log('Signed in. Saved to tokens.json')
+    try {
+        fs.chmodSync(TOKEN_FILE, 0o600)
+    } catch (error) {
+        // not important
+    }
+    console.log('Signed in. Saved to ' + TOKEN_FILE)
 }
 
 // Make sure we're signed in and return an Xbox Live web token.
