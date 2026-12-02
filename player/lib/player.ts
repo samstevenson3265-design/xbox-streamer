@@ -141,6 +141,9 @@ export default class xCloudPlayer {
             if(this._videoComponent){ this._videoComponent.destroy() }
             if(this._audioComponent){ this._audioComponent.destroy() }
 
+            // xbox-streamer: stop the stats timer (it used to keep running after a stream ended)
+            this._statsHelper.stop()
+
             this._isDestoyed = true
         } else {
             console.log('Cannot destroy because the player is already destroyed.')

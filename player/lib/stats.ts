@@ -18,11 +18,19 @@ export default class Stats {
     _remoteIsIpv6 = false
     _activeRemoteCandidate:string = ''
 
+    // xbox-streamer: keep the timer so it can be stopped when the player is destroyed
+    private _timer: any = null
+
     constructor(player:xCloudPlayer) {
         this._player = player
         this._peerConnection = player._peerConnection
 
-        setInterval(this.loop.bind(this), 1000)
+        this._timer = setInterval(this.loop.bind(this), 1000)
+    }
+
+    stop() {
+        clearInterval(this._timer)
+        this._timer = null
     }
 
     loop(){

@@ -135,7 +135,7 @@
 
   function updateDiagnostics() {
     var chrome = (navigator.userAgent.match(/Chrome\/(\d+)/) || [])[1];
-    var parts = ['App 0.1.0'];
+    var parts = ['App 0.1.1'];
     if (S.nodeVersion) parts.push('Service Node ' + S.nodeVersion);
     if (chrome) parts.push('Browser Chrome ' + chrome);
     parts.push(window.RTCPeerConnection ? 'WebRTC yes' : 'WebRTC NO');
@@ -433,10 +433,15 @@
     stream.hintTimer = setTimeout(function () { hint.classList.remove('show'); }, 6000);
   }
 
-  // Resolution / frame rate / bitrate in the top-right corner
+  // What's arriving, in the top-right corner. Line 2 helps track down freezes:
+  // stalls = times the picture stopped for a second or more.
   function startReadout(player) {
     var lastBytes = 0;
     var lastTime = 0;
+    var lastDecoded = -1;
+    var stalledSince = 0;     // when the picture last stopped changing (0 = not stalled)
+    var stallCount = 0;
+    var longestStall = 0;     // seconds
     var readout = $('readout');
     readout.style.display = 'block';
     readout.textContent = 'Measuring…';
@@ -446,21 +451,61 @@
       if (!video || !player._peerConnection) return;
 
       player._peerConnection.getStats().then(function (stats) {
-        var fps = 0;
-        var mbps = 0;
-        var codec = '';
-        var codecs = {};
-        stats.forEach(function (r) { if (r.type === 'codec') codecs[r.id] = r.mimeType; });
+        var byId = {};
+        stats.forEach(function (r) { byId[r.id] = r; });
+
+        var video_ = null;
+        var pair = null;
         stats.forEach(function (r) {
-          if (r.type === 'inbound-rtp' && (r.kind === 'video' || r.mediaType === 'video')) {
-            fps = Math.round(r.framesPerSecond || 0);
-            if (lastTime > 0) mbps = ((r.bytesReceived - lastBytes) * 8) / ((r.timestamp - lastTime) / 1000) / 1000000;
-            lastBytes = r.bytesReceived;
-            lastTime = r.timestamp;
-            codec = (codecs[r.codecId] || '').replace('video/', '');
-          }
+          if (r.type === 'inbound-rtp' && (r.kind === 'video' || r.mediaType === 'video')) video_ = r;
+          if (r.type === 'transport' && r.selectedCandidatePairId) pair = byId[r.selectedCandidatePairId] || pair;
         });
-        readout.textContent = video.videoWidth + '×' + video.videoHeight + ' · ' + fps + ' fps · ' + mbps.toFixed(1) + ' Mbps' + (codec ? ' · ' + codec : '');
+        if (!pair) {
+          stats.forEach(function (r) {
+            if (r.type === 'candidate-pair' && r.state === 'succeeded' && (r.nominated || !pair)) pair = r;
+          });
+        }
+        if (!video_) return;
+
+        // Line 1: resolution, frame rate, bitrate, codec
+        var fps = Math.round(video_.framesPerSecond || 0);
+        var mbps = 0;
+        if (lastTime > 0) mbps = ((video_.bytesReceived - lastBytes) * 8) / ((video_.timestamp - lastTime) / 1000) / 1000000;
+        lastBytes = video_.bytesReceived;
+        lastTime = video_.timestamp;
+        var codec = byId[video_.codecId] ? String(byId[video_.codecId].mimeType || '').replace('video/', '') : '';
+
+        // Stalls: no new frames decoded since the last check
+        var now = Date.now();
+        var decoded = video_.framesDecoded || 0;
+        if (lastDecoded >= 0 && decoded === lastDecoded) {
+          if (!stalledSince) {
+            stalledSince = now - 1000;
+            stallCount++;
+          }
+          longestStall = Math.max(longestStall, (now - stalledSince) / 1000);
+        } else {
+          stalledSince = 0;
+        }
+        lastDecoded = decoded;
+
+        // Network: how the video reaches the TV
+        var ping = pair && pair.currentRoundTripTime ? Math.round(pair.currentRoundTripTime * 1000) + ' ms' : '?';
+        var local = pair ? byId[pair.localCandidateId] : null;
+        var remote = pair ? byId[pair.remoteCandidateId] : null;
+        var link = local && local.networkType && local.networkType !== 'unknown' ? (local.networkType === 'wifi' ? 'TV on Wi-Fi' : local.networkType === 'ethernet' ? 'TV on cable' : 'TV on ' + local.networkType) : '';
+        var remoteIp = remote ? (remote.address || remote.ip || '') : '';
+        var route = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(remoteIp) ? 'direct at home' : (remoteIp ? 'via internet' : '');
+
+        var line1 = video.videoWidth + '×' + video.videoHeight + ' · ' + fps + ' fps · ' + mbps.toFixed(1) + ' Mbps' + (codec ? ' · ' + codec : '');
+        var line2 = 'Stalls ' + stallCount + (stallCount ? ' (longest ' + longestStall.toFixed(0) + ' s)' : '') +
+          ' · Lost ' + (video_.packetsLost || 0) + ' packets' +
+          ' · Dropped ' + (video_.framesDropped || 0) + ' frames' +
+          ' · Ping ' + ping +
+          (link ? ' · ' + link : '') +
+          (route ? ' · ' + route : '');
+
+        readout.textContent = line1 + '\n' + line2;
       }).catch(function () { /* ignore */ });
     }, 1000);
   }

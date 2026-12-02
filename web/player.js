@@ -1431,9 +1431,15 @@ var Stats = class {
     __publicField(this, "_remoteIsLocal", false);
     __publicField(this, "_remoteIsIpv6", false);
     __publicField(this, "_activeRemoteCandidate", "");
+    // xbox-streamer: keep the timer so it can be stopped when the player is destroyed
+    __publicField(this, "_timer", null);
     this._player = player;
     this._peerConnection = player._peerConnection;
-    setInterval(this.loop.bind(this), 1e3);
+    this._timer = setInterval(this.loop.bind(this), 1e3);
+  }
+  stop() {
+    clearInterval(this._timer);
+    this._timer = null;
   }
   loop() {
     this._peerConnection.getStats().then((stats) => {
@@ -1792,6 +1798,7 @@ var xCloudPlayer = class {
       if (this._audioComponent) {
         this._audioComponent.destroy();
       }
+      this._statsHelper.stop();
       this._isDestoyed = true;
     } else {
       console.log("Cannot destroy because the player is already destroyed.");

@@ -1,6 +1,6 @@
 {
   "id": "com.sam.xboxstreamer",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "vendor": "Sam",
   "type": "web",
   "main": "index.html",

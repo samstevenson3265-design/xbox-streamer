@@ -15,17 +15,17 @@
       "pool": "main",
       "manifest": {
         "id": "com.sam.xboxstreamer",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "type": "web",
         "title": "Xbox Streamer",
         "appDescription": "Stream your own Xbox to the TV with Remote Play.",
         "iconUri": "https://raw.githubusercontent.com/samstevenson3265-design/xbox-streamer/main/webosbrew/icon160.png",
         "sourceUrl": "https://github.com/samstevenson3265-design/xbox-streamer",
         "rootRequired": false,
-        "ipkUrl": "https://raw.githubusercontent.com/samstevenson3265-design/xbox-streamer/main/webosbrew/com.sam.xboxstreamer_0.1.0_all.ipk",
-        "ipkSize": 39764,
+        "ipkUrl": "https://raw.githubusercontent.com/samstevenson3265-design/xbox-streamer/main/webosbrew/com.sam.xboxstreamer_0.1.1_all.ipk",
+        "ipkSize": 40600,
         "ipkHash": {
-          "sha256": "59fdc9534254180d968a98ce1cf4aba77beb8ef0c1e7f463d49c03ba2f284f75"
+          "sha256": "e61578c4ec3799ce30fff4c42a700d9560eec8aa81a53368520a846d21ddfab2"
         }
       }
     }

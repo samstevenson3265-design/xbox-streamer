@@ -1454,10 +1454,16 @@ var XboxPlayer = (() => {
     _remoteIsLocal = false;
     _remoteIsIpv6 = false;
     _activeRemoteCandidate = "";
+    // xbox-streamer: keep the timer so it can be stopped when the player is destroyed
+    _timer = null;
     constructor(player) {
       this._player = player;
       this._peerConnection = player._peerConnection;
-      setInterval(this.loop.bind(this), 1e3);
+      this._timer = setInterval(this.loop.bind(this), 1e3);
+    }
+    stop() {
+      clearInterval(this._timer);
+      this._timer = null;
     }
     loop() {
       this._peerConnection.getStats().then((stats) => {
@@ -1819,6 +1825,7 @@ var XboxPlayer = (() => {
         if (this._audioComponent) {
           this._audioComponent.destroy();
         }
+        this._statsHelper.stop();
         this._isDestoyed = true;
       } else {
         console.log("Cannot destroy because the player is already destroyed.");
