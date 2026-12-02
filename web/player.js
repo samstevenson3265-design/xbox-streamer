@@ -1222,15 +1222,16 @@ var MessageChannel = class extends Channel {
     this.send(touchConfig);
     const deviceConfig = JSON.stringify(this.generateMessage("/streaming/characteristics/clientdevicecapabilities", {}));
     this.send(deviceConfig);
+    const display = this._player._config && this._player._config.display || { width: 1920, height: 1080 };
     const dimensionsConfig = JSON.stringify(this.generateMessage("/streaming/characteristics/dimensionschanged", {
-      "horizontal": 1920,
-      "vertical": 1080,
-      "preferredWidth": 1920,
-      "preferredHeight": 1080,
+      "horizontal": display.width,
+      "vertical": display.height,
+      "preferredWidth": display.width,
+      "preferredHeight": display.height,
       "safeAreaLeft": 0,
       "safeAreaTop": 0,
-      "safeAreaRight": 1920,
-      "safeAreaBottom": 1080,
+      "safeAreaRight": display.width,
+      "safeAreaBottom": display.height,
       "supportsCustomResolution": true
     }));
     this.send(dimensionsConfig);
@@ -1689,7 +1690,7 @@ var AudioComponent = class {
 
 // player/lib/player.ts
 var xCloudPlayer = class {
-  constructor(elementId) {
+  constructor(elementId, config = {}) {
     __publicField(this, "_peerConnection", new RTCPeerConnection({}));
     __publicField(this, "_channels", {
       chat: new ChatChannel(this),
@@ -1704,8 +1705,11 @@ var xCloudPlayer = class {
     __publicField(this, "_statsHelper", new Stats(this));
     __publicField(this, "_videoComponent");
     __publicField(this, "_audioComponent");
+    // xbox-streamer: options from the page, e.g. { display: { width: 2560, height: 1440 } }
+    __publicField(this, "_config", {});
     console.log("xCloudPlayer constructing...");
     this._elementId = elementId;
+    this._config = config;
     this._peerConnection.addTransceiver("audio", { direction: "sendrecv" });
     const videoTransceiver = this._peerConnection.addTransceiver("video", { direction: "recvonly" });
     videoTransceiver.setCodecPreferences(this._sdpHelper.getDefaultCodecPreferences());

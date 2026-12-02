@@ -41,7 +41,7 @@
             opacity: 1;
         }
 
-        button {
+        button, select {
             font: inherit;
             padding: 6px 14px;
             border: 0;
@@ -51,7 +51,12 @@
             cursor: pointer;
         }
 
-        button:disabled {
+        select {
+            background: #333;
+            padding: 6px 8px;
+        }
+
+        button:disabled, select:disabled {
             opacity: 0.4;
             cursor: default;
         }
@@ -63,6 +68,19 @@
         #status {
             font-size: 14px;
             min-width: 220px;
+        }
+
+        #readout {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            z-index: 10;
+            padding: 6px 10px;
+            border-radius: 8px;
+            background: rgba(20, 20, 20, 0.7);
+            font-size: 13px;
+            font-variant-numeric: tabular-nums;
+            display: none;
         }
 
         #keys {
@@ -79,12 +97,15 @@
     <div id="player"></div>
 
     <div id="panel">
+        <select id="profile" title="Stream quality"></select>
         <button id="start">Start</button>
         <button id="stop" class="secondary" disabled>Stop</button>
         <button id="fullscreen" class="secondary">Full screen</button>
         <button id="stats" class="secondary" disabled>Stats</button>
-        <span id="status">Press Start. Your Xbox must be on or in Sleep mode.</span>
+        <span id="status">Pick a quality and press Start. Your Xbox must be on or in Sleep mode.</span>
     </div>
+
+    <div id="readout"></div>
 
     <div id="keys">
         No controller? Keyboard: arrows = D-pad, Enter = A, Backspace = B, X / Y, N = Xbox button, M = Menu, V = View

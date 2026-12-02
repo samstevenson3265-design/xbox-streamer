@@ -30,10 +30,14 @@ export default class xCloudPlayer {
     private _videoComponent: VideoComponent | WebGpuComponent | undefined
     private _audioComponent: AudioComponent | undefined
 
-    constructor(elementId: string) {
+    // xbox-streamer: options from the page, e.g. { display: { width: 2560, height: 1440 } }
+    _config: any = {}
+
+    constructor(elementId: string, config: any = {}) {
         console.log('xCloudPlayer constructing...');
 
         this._elementId = elementId;
+        this._config = config;
         this._peerConnection.addTransceiver('audio', { direction: 'sendrecv' })
         const videoTransceiver = this._peerConnection.addTransceiver('video', { direction: 'recvonly' })
         videoTransceiver.setCodecPreferences(this._sdpHelper.getDefaultCodecPreferences())

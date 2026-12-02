@@ -7,6 +7,8 @@
 // Changes from the original:
 // - lib/player.ts uses the plain <video> renderer instead of WebGPU.
 // - lib/player.ts copes with a video/audio track that arrives without a stream.
+// - lib/player.ts takes a config object; lib/channel/message.ts sends
+//   config.display as the screen size (was fixed at 1920x1080).
 //
 // Rebuild after changing anything in player/: npm run build:player
 

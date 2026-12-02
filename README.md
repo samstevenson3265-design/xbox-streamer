@@ -64,6 +64,22 @@ Press **Start** on the page. The Xbox screen appears in the tab.
 
 If the picture doesn't appear in Safari, try Chrome.
 
+## Step 4: try for 1440p
+
+Same command as step 3 (`npm run stream`). Pick a quality in the dropdown
+before pressing **Start**:
+
+- **1080p (standard)**: what step 3 used.
+- **1080p HQ (Samsung TV)**: higher bitrate 1080p (known from Better xCloud).
+- **1440p try: LG TV** / **1440p try: Xbox**: experiments to see if
+  Xbox's servers will send 1440p.
+
+The top-right corner shows what's actually arriving (resolution, frame
+rate, bitrate, codec), and Terminal logs it every 10 seconds.
+
+1440p needs the Xbox's own video output set to 1440p or 4K
+(Settings > General > TV & display options).
+
 ## How it fits together
 
 - `src/auth.js`: Xbox sign-in (device code), console list, streaming token.

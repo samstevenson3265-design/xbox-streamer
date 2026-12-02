@@ -1,4 +1,4 @@
-// Step 3: stream your Xbox into a browser tab on this computer.
+// Stream your Xbox into a browser tab on this computer (steps 3 and 4).
 //
 // Starts a small local web server. The page (web/) shows the video and
 // sends controller input; this server does the talking to Xbox's servers,
@@ -31,23 +31,31 @@ let current = null // { streaming, sessionPath, xbox } while a session is open
 // ---- API used by the page ----
 
 const api = {
+    // List the quality profiles for the page's dropdown
+    async profiles() {
+        return {
+            profiles: Object.entries(xhome.PROFILES).map(([key, profile]) => ({ key, label: profile.label })),
+        }
+    },
+
     // Start a session and wait until the Xbox is ready
-    async start() {
+    async start(body) {
         await stopSession()
 
+        const profile = xhome.getProfile(body.profile)
         const webToken = await getWebToken(msal, tokenStore)
         const consoles = await listConsoles(webToken)
         const xbox = xhome.pickConsole(consoles, process.argv[2])
-        const streaming = await getHomeStreaming(msal)
+        const streaming = { ...(await getHomeStreaming(msal)), profile }
 
-        log('Starting session on ' + xbox.name + ' via ' + streaming.regionName + '...')
+        log('Starting session on ' + xbox.name + ' via ' + streaming.regionName + ' (quality: ' + profile.label + ')...')
         const sessionPath = await xhome.startSession(streaming, xbox.id)
         current = { streaming, sessionPath, xbox }
 
         await xhome.waitUntilReady(streaming, sessionPath, msal, (state) => log('  state: ' + state))
         log('Xbox is ready.')
 
-        return { console: xbox.name }
+        return { console: xbox.name, profile: profile.label, display: profile.display }
     },
 
     // Swap video offer/answer
@@ -69,6 +77,12 @@ const api = {
     async keepalive() {
         const session = requireSession()
         await xhome.keepalive(session.streaming, session.sessionPath)
+        return {}
+    },
+
+    // The page reports what it's actually receiving, so it shows up here too
+    async report(body) {
+        log('Receiving: ' + body.text)
         return {}
     },
 

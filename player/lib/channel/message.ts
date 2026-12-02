@@ -90,15 +90,17 @@ export default class MessageChannel extends Channel {
         const deviceConfig = JSON.stringify(this.generateMessage('/streaming/characteristics/clientdevicecapabilities', {}))
         this.send(deviceConfig)
 
+        // xbox-streamer: screen size comes from the player config (default 1080p)
+        const display = ((this as any)._player._config && (this as any)._player._config.display) || { width: 1920, height: 1080 }
         const dimensionsConfig = JSON.stringify(this.generateMessage('/streaming/characteristics/dimensionschanged', {
-            'horizontal': 1920,
-            'vertical': 1080,
-            'preferredWidth': 1920,
-            'preferredHeight': 1080,
+            'horizontal': display.width,
+            'vertical': display.height,
+            'preferredWidth': display.width,
+            'preferredHeight': display.height,
             'safeAreaLeft': 0,
             'safeAreaTop': 0,
-            'safeAreaRight': 1920,
-            'safeAreaBottom': 1080,
+            'safeAreaRight': display.width,
+            'safeAreaBottom': display.height,
             'supportsCustomResolution':true,
         }))
         this.send(dimensionsConfig)

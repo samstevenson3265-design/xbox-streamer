@@ -3,28 +3,66 @@
 // Request formats follow Greenlight (MIT licence).
 // https://github.com/unknownskl/greenlight
 
-// Describes this "device" to the streaming service (same as Greenlight).
-const DEVICE_INFO = JSON.stringify({
-    appInfo: {
-        env: {
-            clientAppId: 'www.xbox.com',
-            clientAppType: 'browser',
-            clientAppVersion: '21.1.98',
-            clientSdkVersion: '8.5.3',
-            httpEnvironment: 'prod',
-            sdkInstallId: '',
-        },
+// Quality profiles. The streaming service picks the stream quality from
+// the device type we claim to be ("osName") and the screen size we report.
+// "standard" is the 1080p quality that worked in step 3. The others are experiments:
+// windows = 1080p and tizen = 1080p HQ are known from Better xCloud;
+// webOS (LG TVs) and xboxOS are untested guesses at 1440p.
+const PROFILES = {
+    standard: {
+        label: '1080p (standard)',
+        osName: 'windows',
+        screen: { width: 1920, height: 1080 },
+        display: { width: 1920, height: 1080 },
     },
-    dev: {
-        hw: { make: 'Microsoft', model: 'unknown', sdktype: 'web' },
-        os: { name: 'windows', ver: '22631.2715', platform: 'desktop' },
-        displayInfo: {
-            dimensions: { widthInPixels: 1920, heightInPixels: 1080 },
-            pixelDensity: { dpiX: 2, dpiY: 2 },
-        },
-        browser: { browserName: 'chrome', browserVersion: '119.0' },
+    hq: {
+        label: '1080p HQ (Samsung TV)',
+        osName: 'tizen',
+        screen: { width: 4096, height: 2160 },
+        display: { width: 1920, height: 1080 },
     },
-})
+    webos: {
+        label: '1440p try: LG TV',
+        osName: 'webOS',
+        screen: { width: 4096, height: 2160 },
+        display: { width: 2560, height: 1440 },
+    },
+    xboxos: {
+        label: '1440p try: Xbox',
+        osName: 'xboxOS',
+        screen: { width: 4096, height: 2160 },
+        display: { width: 2560, height: 1440 },
+    },
+}
+
+function getProfile(key) {
+    return PROFILES[key] || PROFILES.standard
+}
+
+// Describes this "device" to the streaming service.
+function deviceInfo(profile) {
+    return JSON.stringify({
+        appInfo: {
+            env: {
+                clientAppId: 'www.xbox.com',
+                clientAppType: 'browser',
+                clientAppVersion: '26.1.97',
+                clientSdkVersion: '10.3.7',
+                httpEnvironment: 'prod',
+                sdkInstallId: '',
+            },
+        },
+        dev: {
+            hw: { make: 'Microsoft', model: 'unknown', sdktype: 'web' },
+            os: { name: profile.osName, ver: '22631.2715', platform: 'desktop' },
+            displayInfo: {
+                dimensions: { widthInPixels: profile.screen.width, heightInPixels: profile.screen.height },
+                pixelDensity: { dpiX: 1, dpiY: 1 },
+            },
+            browser: { browserName: 'chrome', browserVersion: '140.0.3485.54' },
+        },
+    })
+}
 
 // Pick which console to stream from.
 // wantedName: optional console name. Otherwise prefers a Series X|S with Remote Play on.
@@ -52,6 +90,7 @@ function pickConsole(consoles, wantedName) {
 }
 
 // Low-level request. Returns { status, data } (data is null for empty replies).
+// streaming: { host, token, profile? } from getHomeStreaming (plus a profile).
 async function request(streaming, method, path, body) {
     const response = await fetch(streaming.host + path, {
         method: method,
@@ -60,7 +99,7 @@ async function request(streaming, method, path, body) {
             'Content-Type': 'application/json',
             'Authorization': 'Bearer ' + streaming.token,
             'X-Gssv-Client': 'XboxComBrowser',
-            'X-MS-Device-Info': DEVICE_INFO,
+            'X-MS-Device-Info': deviceInfo(streaming.profile || PROFILES.standard),
         },
         body: body === undefined ? undefined : JSON.stringify(body),
     })
@@ -78,6 +117,8 @@ async function request(streaming, method, path, body) {
 
 // Ask the service to start a session on the console. Returns the session path.
 async function startSession(streaming, serverId) {
+    const profile = streaming.profile || PROFILES.standard
+
     const result = await request(streaming, 'POST', '/v5/sessions/home/play', {
         clientSessionId: '',
         titleId: '',
@@ -91,7 +132,7 @@ async function startSession(streaming, serverId) {
             useIceConnection: false,
             timezoneOffsetMinutes: -new Date().getTimezoneOffset(),
             sdkType: 'web',
-            osName: 'windows',
+            osName: profile.osName,
         },
         serverId: serverId,
         fallbackRegionNames: [],
@@ -219,6 +260,8 @@ function sleep(ms) {
 }
 
 module.exports = {
+    PROFILES,
+    getProfile,
     pickConsole,
     startSession,
     waitUntilReady,
