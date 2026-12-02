@@ -1,0 +1,17 @@
+{
+  "name": "xbox-streamer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Xbox Remote Play client for a rooted LG webOS TV (based on how Greenlight works)",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "login": "node tools/login.js",
+    "logout": "node tools/login.js --logout"
+  },
+  "dependencies": {
+    "xal-node": "1.1.5"
+  }
+}
