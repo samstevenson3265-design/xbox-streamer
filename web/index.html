@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Xbox Streamer</title>
+    <style>
+        html, body {
+            margin: 0;
+            height: 100%;
+            background: #000;
+            color: #eee;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            overflow: hidden;
+        }
+
+        #player {
+            position: absolute;
+            inset: 0;
+        }
+
+        #panel {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            z-index: 10;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: rgba(20, 20, 20, 0.85);
+            transition: opacity 0.4s;
+        }
+
+        #panel.faded {
+            opacity: 0.15;
+        }
+
+        #panel.faded:hover {
+            opacity: 1;
+        }
+
+        button {
+            font: inherit;
+            padding: 6px 14px;
+            border: 0;
+            border-radius: 6px;
+            background: #107c10;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        button.secondary {
+            background: #444;
+        }
+
+        #status {
+            font-size: 14px;
+            min-width: 220px;
+        }
+
+        #keys {
+            position: absolute;
+            bottom: 16px;
+            left: 16px;
+            z-index: 10;
+            font-size: 12px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div id="player"></div>
+
+    <div id="panel">
+        <button id="start">Start</button>
+        <button id="stop" class="secondary" disabled>Stop</button>
+        <button id="fullscreen" class="secondary">Full screen</button>
+        <button id="stats" class="secondary" disabled>Stats</button>
+        <span id="status">Press Start. Your Xbox must be on or in Sleep mode.</span>
+    </div>
+
+    <div id="keys">
+        No controller? Keyboard: arrows = D-pad, Enter = A, Backspace = B, X / Y, N = Xbox button, M = Menu, V = View
+    </div>
+
+    <script type="module" src="/app.js"></script>
+</body>
+</html>
