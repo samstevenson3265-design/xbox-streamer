@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <title>Xbox Streamer</title>
+  <meta name="viewport" content="width=1920, height=1080">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Starting up -->
+  <section id="screen-loading" class="screen centred active">
+    <div class="spinner"></div>
+    <p class="muted" id="loading-text">Starting…</p>
+  </section>
+
+  <!-- Sign in with a code -->
+  <section id="screen-signin" class="screen centred">
+    <h1>Sign in to Xbox</h1>
+    <p class="lead">On your phone, go to</p>
+    <p class="url" id="signin-url">microsoft.com/link</p>
+    <p class="lead">and enter this code:</p>
+    <p class="code" id="signin-code">········</p>
+    <p class="muted" id="signin-status">Getting a code…</p>
+    <button class="row action" id="signin-retry" hidden>Get a new code</button>
+  </section>
+
+  <!-- Home -->
+  <section id="screen-home" class="screen">
+    <header>
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="72" height="72">
+          <circle cx="32" cy="32" r="28" fill="currentColor"/>
+          <path d="M26 20 L46 32 L26 44 Z" fill="#0b0f0b"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Xbox Streamer</h1>
+        <p class="muted" id="console-line">Looking for your Xbox…</p>
+      </div>
+    </header>
+
+    <main id="rows">
+      <button class="row action primary" id="row-start" data-row>Start streaming</button>
+      <div class="row picker" id="row-quality" data-row tabindex="0">
+        <span class="label">Quality</span>
+        <span class="arrow">◀</span>
+        <span class="value" id="quality-value">1080p (standard)</span>
+        <span class="arrow">▶</span>
+      </div>
+      <button class="row action" id="row-signout" data-row>Sign out</button>
+    </main>
+
+    <p class="message" id="home-message"></p>
+    <footer class="muted" id="diagnostics"></footer>
+  </section>
+
+  <!-- Streaming -->
+  <section id="screen-stream" class="screen">
+    <div id="player"></div>
+    <div id="overlay" class="centred">
+      <div class="spinner"></div>
+      <p id="overlay-text">Waking your Xbox…</p>
+    </div>
+    <div id="readout"></div>
+    <div id="hint">BACK stops streaming · BLUE shows stats</div>
+  </section>
+
+  <script src="player.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

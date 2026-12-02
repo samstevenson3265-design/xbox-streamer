@@ -1,0 +1,10 @@
+{
+  "id": "com.sam.xboxstreamer.service",
+  "description": "Xbox Streamer background service",
+  "services": [
+    {
+      "name": "com.sam.xboxstreamer.service",
+      "description": "Xbox Streamer background service"
+    }
+  ]
+}

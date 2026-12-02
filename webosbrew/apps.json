@@ -1,0 +1,33 @@
+{
+  "paging": {
+    "page": 1,
+    "count": 1,
+    "maxPage": 1,
+    "itemsTotal": 1
+  },
+  "packages": [
+    {
+      "id": "com.sam.xboxstreamer",
+      "title": "Xbox Streamer",
+      "iconUri": "https://raw.githubusercontent.com/samstevenson3265-design/xbox-streamer/main/webosbrew/icon160.png",
+      "shortDescription": "Stream your own Xbox to the TV with Remote Play.",
+      "category": "games",
+      "pool": "main",
+      "manifest": {
+        "id": "com.sam.xboxstreamer",
+        "version": "0.1.0",
+        "type": "web",
+        "title": "Xbox Streamer",
+        "appDescription": "Stream your own Xbox to the TV with Remote Play.",
+        "iconUri": "https://raw.githubusercontent.com/samstevenson3265-design/xbox-streamer/main/webosbrew/icon160.png",
+        "sourceUrl": "https://github.com/samstevenson3265-design/xbox-streamer",
+        "rootRequired": false,
+        "ipkUrl": "https://raw.githubusercontent.com/samstevenson3265-design/xbox-streamer/main/webosbrew/com.sam.xboxstreamer_0.1.0_all.ipk",
+        "ipkSize": 39764,
+        "ipkHash": {
+          "sha256": "59fdc9534254180d968a98ce1cf4aba77beb8ef0c1e7f463d49c03ba2f284f75"
+        }
+      }
+    }
+  ]
+}

@@ -15,7 +15,11 @@
     "logout": "node tools/login.js --logout",
     "session": "node tools/session.js",
     "stream": "node tools/stream.js",
-    "build:player": "esbuild player/index.ts --bundle --format=esm --target=es2020 --outfile=web/player.js"
+    "build:player": "esbuild player/index.ts --bundle --format=esm --target=es2020 --outfile=web/player.js",
+    "build:tv-player": "esbuild player/index.ts --bundle --format=iife --global-name=XboxPlayer --target=chrome79 --outfile=tv/app/player.js",
+    "tv:package": "npm run build:tv-player && ares-package --no-minify tv/app tv/service -o dist",
+    "tv:release": "npm run tv:package && node tools/tv-release.js",
+    "test:tv": "node tv/tests/xbox_test.js"
   },
   "dependencies": {
     "xal-node": "1.1.5"

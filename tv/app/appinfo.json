@@ -1,0 +1,13 @@
+{
+  "id": "com.sam.xboxstreamer",
+  "version": "0.1.0",
+  "vendor": "Sam",
+  "type": "web",
+  "main": "index.html",
+  "title": "Xbox Streamer",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "bgColor": "#0b0f0b",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true
+}

@@ -4,3 +4,6 @@ node_modules/
 tokens.json
 
 .DS_Store
+
+# Built TV app (the released copy lives in webosbrew/)
+dist/

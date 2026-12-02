@@ -1,0 +1,8 @@
+{
+  "name": "com.sam.xboxstreamer.service",
+  "version": "0.1.0",
+  "description": "Signs in to Xbox and runs Remote Play sessions for the Xbox Streamer TV app",
+  "main": "service.js",
+  "author": "Sam",
+  "license": "MIT"
+}
