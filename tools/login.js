@@ -6,42 +6,24 @@
 // Run:   npm run login
 // Reset: npm run logout
 
-const path = require('path')
-const fs = require('fs')
-const { Msal, TokenStore } = require('xal-node')
-
-const TOKEN_FILE = path.join(__dirname, '..', 'tokens.json')
+const { loadAuth, signOut, getWebToken, listConsoles, getHomeStreaming } = require('../src/auth')
 
 async function main() {
     if (process.argv.includes('--logout')) {
-        if (fs.existsSync(TOKEN_FILE)) fs.unlinkSync(TOKEN_FILE)
+        signOut()
         console.log('Signed out (tokens.json removed).')
         return
     }
 
-    const tokenStore = new TokenStore()
-    tokenStore.load(TOKEN_FILE, true)
-    const msal = new Msal(tokenStore)
+    const { msal, tokenStore } = loadAuth()
 
-    // 1. Sign in (only needed the first time, or after a logout)
-    if (tokenStore.getUserToken() === undefined) {
-        await signIn(msal)
-    } else {
+    if (tokenStore.getUserToken() !== undefined) {
         console.log('Using saved sign-in from tokens.json')
     }
 
-    // 2. Get an Xbox Live token and list consoles on your account
-    let webToken
-    try {
-        webToken = await msal.getWebToken()
-    } catch (error) {
-        console.log('\nSaved sign-in has expired. Signing in again...')
-        await signIn(msal)
-        webToken = await msal.getWebToken()
-    }
-
-    const gamertagHash = webToken.data.DisplayClaims.xui[0].uhs
-    const consoles = await listConsoles(gamertagHash, webToken.data.Token)
+    // 1. Sign in if needed, then list consoles on your account
+    const webToken = await getWebToken(msal, tokenStore)
+    const consoles = await listConsoles(webToken)
 
     console.log('\nConsoles on your account:')
     if (consoles.length === 0) {
@@ -55,13 +37,11 @@ async function main() {
         console.log('      id:          ' + xbox.id)
     }
 
-    // 3. Check this account is allowed to stream from a home console
-    const gssvToken = await msal.getGssvToken()
-    const homeToken = await msal.getStreamToken(gssvToken.data.Token, 'xhome')
-    const region = homeToken.getDefaultRegion()
+    // 2. Check this account is allowed to stream from a home console
+    const streaming = await getHomeStreaming(msal)
 
     console.log('\nRemote Play access: OK')
-    console.log('  streaming server: ' + region.name + ' (' + region.baseUri + ')')
+    console.log('  streaming server: ' + streaming.regionName + ' (' + streaming.host + ')')
 
     const needsSetting = consoles.some((xbox) => xbox.consoleStreamingEnabled === false)
     if (needsSetting) {
@@ -69,38 +49,6 @@ async function main() {
     }
 
     console.log('\nStep 1 done.')
-}
-
-async function signIn(msal) {
-    const code = await msal.doDeviceCodeAuth()
-
-    console.log('')
-    console.log('==============================================')
-    console.log('  On your phone, open: ' + code.verification_uri)
-    console.log('  Enter this code:     ' + code.user_code)
-    console.log('==============================================')
-    console.log('Waiting for you to finish signing in...')
-
-    await msal.doPollForDeviceCodeAuth(code.device_code)
-    console.log('Signed in. Saved to tokens.json')
-}
-
-async function listConsoles(gamertagHash, token) {
-    const response = await fetch('https://xccs.xboxlive.com/lists/devices?queryCurrentDevice=false&includeStorageDevices=true', {
-        headers: {
-            'Authorization': 'XBL3.0 x=' + gamertagHash + ';' + token,
-            'x-xbl-contract-version': '4',
-            'skillplatform': 'RemoteManagement',
-            'Content-Type': 'application/json',
-        },
-    })
-
-    if (!response.ok) {
-        throw new Error('Console list failed: HTTP ' + response.status + ' ' + (await response.text()))
-    }
-
-    const body = await response.json()
-    return body.result || []
 }
 
 function describeFlag(value) {

@@ -9,7 +9,8 @@
   },
   "scripts": {
     "login": "node tools/login.js",
-    "logout": "node tools/login.js --logout"
+    "logout": "node tools/login.js --logout",
+    "session": "node tools/session.js"
   },
   "dependencies": {
     "xal-node": "1.1.5"
